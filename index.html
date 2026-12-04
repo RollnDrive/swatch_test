@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>50mm MDR range: shop structure proposal | RollnDrive</title>
+<meta name="description" content="Proposed WooCommerce structure for the RollnDrive 50mm MDR range, with a working product page mock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --paper:#E6EAE8; --sheet:#FAFBFA; --chip:#FFFFFF;
+  --ink:#1D2328; --ink-2:#56616A; --line:#A6B0B7; --rule:#1D2328;
+  --signal:#F2B705; --signal-ink:#1D2328; --red:#B83A2C; --on-red:#FAFBFA;
+  --sans:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"Barlow Semi Condensed","Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --paper:#0F1316; --sheet:#171C20; --chip:#1E2429;
+    --ink:#E1E6E9; --ink-2:#9BA7B0; --line:#46515A; --rule:#C3CCD2;
+    --red:#FF8573; --on-red:#171C20;
+  }
+}
+*{box-sizing:border-box}
+body{
+  margin:0; padding:clamp(14px,3vw,40px);
+  background:var(--paper); color:var(--ink);
+  font:400 1.0625rem/1.55 var(--sans);
+  font-variant-numeric:tabular-nums;
+}
+.sheet{
+  display:block; max-width:1160px; margin:7px auto;
+  background:var(--sheet);
+  border:2px solid var(--rule);
+  box-shadow:0 0 0 6px var(--sheet),0 0 0 7px var(--rule);
+  padding:clamp(22px,4.5vw,60px);
+}
+h1,h2,h3{font-family:var(--cond); margin:0; line-height:1.1}
+h1{font-weight:700; font-size:clamp(2.2rem,5.4vw,4rem); letter-spacing:-.01em; max-width:16ch}
+h2{font-weight:600; font-size:clamp(1.5rem,2.6vw,1.9rem)}
+.lead{max-width:62ch; margin:18px 0 0; font-size:1.15rem}
+.sub{max-width:62ch; margin:8px 0 0; color:var(--ink-2)}
+section{margin-top:clamp(52px,7vw,92px)}
+.tier-label{display:block; margin:0 0 8px; font:500 .85rem/1.3 var(--sans); color:var(--ink-2)}
+.vh{position:absolute; opacity:0; width:1px; height:1px; margin:0; overflow:hidden; clip-path:inset(50%)}
+
+/* Structure tree */
+.tree{margin-top:26px}
+.cat-path{
+  display:inline-flex; flex-wrap:wrap; gap:.35em .5em; align-items:baseline;
+  padding:.6em 1em; border:2px solid var(--rule); border-radius:4px; background:var(--chip);
+  font:600 1.2rem/1.25 var(--cond);
+}
+.cat-path .sep{color:var(--ink-2); font-weight:500}
+.branches{list-style:none; margin:0 0 0 26px; padding:0}
+.branches>li{position:relative; padding:20px 0 0 34px}
+.branches>li::before{
+  content:""; position:absolute; left:0; top:0; width:26px; height:68px;
+  border-left:2px solid var(--rule); border-bottom:2px solid var(--rule);
+}
+.branches>li:not(:last-child)::after{
+  content:""; position:absolute; left:0; top:0; bottom:0; border-left:2px solid var(--rule);
+}
+.branch{display:grid; grid-template-columns:minmax(220px,300px) 1fr; gap:12px 28px; align-items:center}
+.pbox{padding:12px 16px; border:2px solid var(--rule); border-radius:4px; background:var(--chip)}
+.pbox strong{display:block; font:600 1.15rem/1.2 var(--cond)}
+.pbox .muted{font-size:.95rem; color:var(--ink-2)}
+.pbox.subcat{display:inline-block; min-width:220px; border-style:double; border-width:4px}
+.branches .branches{margin:0 0 0 26px}
+.formula{margin:0; display:flex; flex-wrap:wrap; gap:.25em .6em; align-items:baseline; font-family:var(--cond); font-size:1.15rem}
+.formula b{font-weight:700; background:var(--signal); color:var(--signal-ink); padding:.05em .4em; border-radius:3px}
+.formula small{flex-basis:100%; font-family:var(--sans); font-size:.9rem; color:var(--ink-2)}
+@media (max-width:640px){ .branch{grid-template-columns:1fr} }
+
+/* Mock */
+.mock{margin-top:26px; display:grid; gap:28px}
+.catnav{display:flex; flex-wrap:wrap; gap:12px 32px; padding:14px 16px; border:1.5px dashed var(--line); border-radius:4px}
+.catgroup{display:flex; flex-wrap:wrap; align-items:center; gap:8px}
+.catname{font:500 .95rem var(--sans); color:var(--ink-2); margin-right:4px}
+.pr{position:relative; cursor:pointer}
+.pill{display:inline-block; font:600 .98rem/1 var(--cond); padding:.6em .85em; border-radius:4px; border:2px solid var(--line); background:var(--chip)}
+.pr input:checked+.pill{background:var(--signal); border-color:var(--signal-ink); color:var(--signal-ink)}
+.pr input:disabled+.pill{border-style:dashed; background:transparent; color:var(--ink-2); font-weight:500; cursor:not-allowed}
+.pr input:focus-visible+.pill{outline:3px solid var(--ink); outline-offset:2px}
+
+.products{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px}
+.pcard{position:relative; display:block; cursor:pointer}
+.pcard[hidden]{display:none}
+.pcard>span{
+  display:block; height:100%; padding:14px 16px 14px 22px;
+  border:2px solid var(--line); border-radius:4px; background:var(--chip);
+}
+.pcard strong{display:block; font:600 1.15rem/1.2 var(--cond); margin-bottom:4px}
+.pcard small{display:block; font-size:.92rem; color:var(--ink-2)}
+.pcard input:checked+span{border-color:var(--rule); box-shadow:inset 7px 0 0 var(--signal)}
+.pcard input:focus-visible+span,
+.sw input:focus-visible+span{outline:3px solid var(--ink); outline-offset:2px}
+
+.ppage{display:grid; grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr); gap:clamp(20px,3.5vw,44px); align-items:start}
+.drawing{margin:0; border:1.5px solid var(--rule); border-radius:4px; padding:14px 14px 12px; background:var(--sheet); position:sticky; top:16px}
+.drawing svg{display:block; width:100%; height:auto; color:var(--ink)}
+.drawing figcaption{margin-top:10px; padding-top:10px; border-top:1px solid var(--line); font-size:.92rem; color:var(--ink-2)}
+.drawing figcaption strong{display:block; color:var(--ink); font:600 1.02rem/1.3 var(--cond)}
+.drawing figcaption p{margin:4px 0 0}
+@media (max-width:880px){
+  .ppage{grid-template-columns:1fr}
+  .drawing{position:static}
+}
+
+.pipe{stroke:var(--ink); stroke-width:1.2}
+.shaft{fill:#8E979E; stroke:var(--ink); stroke-width:1}
+.thread line{stroke:var(--ink); stroke-width:.7; opacity:.55}
+.cap{fill:#59636B; stroke:var(--ink); stroke-width:1}
+.cable{fill:none; stroke:var(--ink-2); stroke-width:5; stroke-linecap:round}
+.gline{stroke:var(--ink); stroke-width:.7; opacity:.45}
+.axis{stroke:var(--ink-2); stroke-width:1; stroke-dasharray:16 4 3 4}
+.ext{stroke:var(--ink-2); stroke-width:.8}
+.dim{stroke:var(--ink); stroke-width:1}
+.dimtext{font-family:var(--cond); font-weight:600; font-size:15px; fill:var(--ink)}
+.svlabel{font-family:var(--sans); font-weight:500; font-size:12px; fill:var(--ink-2)}
+
+.opts h3{font-weight:600; font-size:1.6rem}
+.price{margin:4px 0 20px; font:700 1.5rem/1.2 var(--cond)}
+.price span{font-weight:500; font-size:1rem; color:var(--ink-2)}
+fieldset{border:0; margin:0 0 20px; padding:0; min-width:0}
+legend{padding:0; margin-bottom:8px; font:600 1.05rem/1.3 var(--cond)}
+.swatches{display:flex; flex-wrap:wrap; gap:8px}
+.swatches.speed{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); max-width:360px}
+.swatches.speed .sw>span{white-space:nowrap}
+.sw{position:relative; cursor:pointer}
+.sw>span{
+  display:flex; flex-direction:column; justify-content:center; min-height:44px;
+  padding:.5em .85em; border:2px solid var(--line); border-radius:4px; background:var(--chip);
+  font:600 1.02rem/1.2 var(--cond);
+}
+.sw small{font:500 .82rem/1.3 var(--sans); color:var(--ink-2); margin-top:2px}
+.sw input:checked+span{background:var(--signal); border-color:var(--signal-ink); color:var(--signal-ink)}
+.sw input:checked+span small{color:var(--signal-ink)}
+.sw input:disabled+span{border-style:dashed; background:transparent; color:var(--ink-2); cursor:not-allowed}
+.row{display:flex; align-items:center; gap:8px}
+.dot{flex:none; width:18px; height:18px; border-radius:50%; border:1px solid var(--ink)}
+.dot.ms {background:linear-gradient(180deg,#5F6E79,#C7D2D9 35%,#9AAAB5 55%,#4F5C66)}
+.dot.ssb{background:linear-gradient(180deg,#7E8488,#D3D6D8 40%,#B9BDC0 60%,#767C80)}
+.dot.ssm{background:linear-gradient(180deg,#3D4449,#A9B1B6 28%,#FFFFFF 36%,#B8BFC3 44%,#6D757A 70%,#2E3438)}
+.info{
+  margin-left:8px; padding:0; border:0; background:none; color:var(--ink-2);
+  font:500 .88rem var(--sans); text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+}
+.info:focus-visible{outline:3px solid var(--ink); outline-offset:2px}
+.infotext{margin:10px 0 0; padding:10px 12px; border-left:3px solid var(--signal); background:var(--chip); font-size:.95rem; max-width:52ch}
+.summary{
+  display:grid; grid-template-columns:max-content 1fr; gap:6px 16px;
+  margin:4px 0 14px; padding:14px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+}
+.summary dt{color:var(--ink-2); font-size:.92rem; padding-top:.1em}
+.summary dd{margin:0; font-weight:500; overflow-wrap:anywhere}
+.spec{font-size:.92rem; color:var(--ink-2); margin:0 0 16px}
+.cart{
+  font:700 1.08rem/1 var(--cond); padding:.85em 1.5em; border-radius:4px;
+  border:2px solid var(--signal-ink); background:var(--signal); color:var(--signal-ink); cursor:pointer;
+}
+.cart:focus-visible{outline:3px solid var(--ink); outline-offset:3px}
+.cart:active{transform:translateY(1px)}
+#cartmsg{min-height:1.5em; margin:10px 0 0; font-size:.95rem}
+
+/* Why + notes */
+.why{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:24px 44px; margin-top:22px}
+.why h3{font-weight:600; font-size:1.2rem}
+.why p{margin:6px 0 0; max-width:58ch}
+.notes{list-style:none; margin:22px 0 0; padding:0; display:grid; gap:14px; max-width:74ch}
+.notes li{display:grid; grid-template-columns:34px 1fr; gap:12px; align-items:start}
+.rev{
+  width:30px; height:26px; display:grid; place-items:end center; padding-bottom:3px;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:var(--red); color:var(--on-red); font:700 .82rem/1 var(--cond);
+}
+.notes p{margin:0}
+.notes strong{font-family:var(--cond); font-weight:600; font-size:1.08rem}
+
+/* Title block */
+.titleblock{
+  margin:clamp(48px,6vw,80px) 0 0 auto; max-width:560px;
+  display:grid; grid-template-columns:2fr 1fr 1fr; gap:1px;
+  background:var(--rule); border:2px solid var(--rule);
+}
+.titleblock div{background:var(--sheet); padding:7px 10px}
+.titleblock .t{grid-column:1/-1}
+.titleblock span{display:block; font-size:.75rem; color:var(--ink-2)}
+.titleblock b{font:600 1rem/1.25 var(--cond)}
+</style>
+</head>
+<body>
+<main class="sheet">
+
+  <header>
+    <h1>Seven 50mm products become three</h1>
+    <p class="lead">Today the 50mm range has seven products, one for each drive and finish combination: four for belt conveyors and three for roller conveyors. This proposal keeps one product per drive type, three in all, and moves finish, width and speed onto the product page as swatches. Use case and diameter stay as categories.</p>
+  </header>
+
+  <section aria-labelledby="h-structure">
+    <h2 id="h-structure">The structure</h2>
+    <div class="tree">
+      <span class="tier-label">Category (shop navigation)</span>
+      <div class="cat-path">
+        <span>Motor Driven Rollers</span><span class="sep">/</span><span>50mm</span>
+      </div>
+      <ul class="branches">
+        <li>
+          <div class="pbox subcat">
+            <span class="tier-label">Sub-category</span>
+            <strong>Belt Conveyor</strong>
+            <span class="muted">Payload 15–40 kg by speed</span>
+          </div>
+          <ul class="branches">
+            <li>
+              <div class="branch">
+                <div class="pbox">
+                  <span class="tier-label">Product</span>
+                  <strong>Plain 50mm MDR (Belt)</strong>
+                  <span class="muted">From ₹12,350</span>
+                </div>
+                <p class="formula"><span>3 finishes × 2 widths × 4 speeds</span><b>= 24 variations</b></p>
+              </div>
+            </li>
+            <li>
+              <div class="branch">
+                <div class="pbox">
+                  <span class="tier-label">Product</span>
+                  <strong>V-Groove 50mm MDR (Belt)</strong>
+                  <span class="muted">From ₹12,650</span>
+                </div>
+                <p class="formula"><span>1 finish × 2 widths × 4 speeds</span><b>= 8 variations</b><small>Adding the two SS304 finishes later takes it to 24.</small></p>
+              </div>
+            </li>
+          </ul>
+        </li>
+        <li>
+          <div class="pbox subcat">
+            <span class="tier-label">Sub-category</span>
+            <strong>Roller Conveyor</strong>
+            <span class="muted">Payload 25–60 kg by speed</span>
+          </div>
+          <ul class="branches">
+            <li>
+              <div class="branch">
+                <div class="pbox">
+                  <span class="tier-label">Product</span>
+                  <strong>Poly-V 50mm MDR (Roller)</strong>
+                  <span class="muted">From ₹12,650</span>
+                </div>
+                <p class="formula"><span>3 finishes × 2 widths × 4 speeds</span><b>= 24 variations</b></p>
+              </div>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-try">
+    <h2 id="h-try">Try the product page</h2>
+    <p class="sub">A working mock. Pick a use case and a product, then a finish, width and speed. The drawing, SKU and payload update as you go.</p>
+
+    <div class="mock">
+      <div>
+        <span class="tier-label">Category level</span>
+        <div class="catnav">
+          <div class="catgroup" role="radiogroup" aria-label="Diameter">
+            <span class="catname">Diameter</span>
+            <label class="pr"><input class="vh" type="radio" name="diameter" value="50" checked><span class="pill">50 mm</span></label>
+            <label class="pr"><input class="vh" type="radio" name="diameter" value="76" disabled><span class="pill">76 mm (later)</span></label>
+          </div>
+          <div class="catgroup" role="radiogroup" aria-label="Use case">
+            <span class="catname">Use case</span>
+            <label class="pr"><input class="vh" type="radio" name="usecase" value="belt" checked><span class="pill">Belt conveyor</span></label>
+            <label class="pr"><input class="vh" type="radio" name="usecase" value="roller"><span class="pill">Roller conveyor</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="tier-label">Products in this category</span>
+        <div class="products" role="radiogroup" aria-label="Product">
+          <label class="pcard" data-use="belt">
+            <input class="vh" type="radio" name="product" value="plain" checked>
+            <span>
+              <strong>Plain 50mm MDR (Belt)</strong>
+              <small>From ₹12,350, 24 variations</small>
+              <small>Plain pipe drives the belt by friction.</small>
+            </span>
+          </label>
+          <label class="pcard" data-use="belt">
+            <input class="vh" type="radio" name="product" value="vgroove">
+            <span>
+              <strong>V-Groove 50mm MDR (Belt)</strong>
+              <small>From ₹12,650, 8 variations</small>
+              <small>Groove tracks a belt with a V-guide underneath.</small>
+            </span>
+          </label>
+          <label class="pcard" data-use="roller" hidden>
+            <input class="vh" type="radio" name="product" value="polyv">
+            <span>
+              <strong>Poly-V 50mm MDR (Roller)</strong>
+              <small>From ₹12,650, 24 variations</small>
+              <small>Poly-V head drives the idler rollers next to it.</small>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <span class="tier-label">Product page</span>
+        <div class="ppage">
+          <figure class="drawing">
+            <svg viewBox="0 50 780 140" role="img" aria-labelledby="cap-title">
+              <defs>
+                <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M0,1.5 L10,5 L0,8.5 z" fill="currentColor"/>
+                </marker>
+                <linearGradient id="f-ms" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#5F6E79"/><stop offset=".35" stop-color="#C7D2D9"/>
+                  <stop offset=".55" stop-color="#9AAAB5"/><stop offset="1" stop-color="#4F5C66"/>
+                </linearGradient>
+                <linearGradient id="f-ssb" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#7E8488"/><stop offset=".4" stop-color="#D3D6D8"/>
+                  <stop offset=".6" stop-color="#B9BDC0"/><stop offset="1" stop-color="#767C80"/>
+                </linearGradient>
+                <linearGradient id="f-ssm" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#3D4449"/><stop offset=".28" stop-color="#A9B1B6"/>
+                  <stop offset=".36" stop-color="#FFFFFF"/><stop offset=".44" stop-color="#B8BFC3"/>
+                  <stop offset=".7" stop-color="#6D757A"/><stop offset="1" stop-color="#2E3438"/>
+                </linearGradient>
+                <pattern id="brush" width="3" height="8" patternUnits="userSpaceOnUse">
+                  <line x1="1" y1="0" x2="1" y2="8" stroke="#fff" stroke-opacity=".22" stroke-width=".6"/>
+                  <line x1="2.5" y1="0" x2="2.5" y2="8" stroke="#000" stroke-opacity=".07" stroke-width=".6"/>
+                </pattern>
+              </defs>
+              <g id="roller"></g>
+            </svg>
+            <figcaption>
+              <strong id="cap-title">Plain 50mm MDR (Belt)</strong>
+              <p id="cap-note"></p>
+              <p>Elevation view. Length drawn to scale; shaft, cable and groove position are illustrative.</p>
+            </figcaption>
+          </figure>
+
+          <div class="opts">
+            <h3 id="pname">Plain 50mm MDR (Belt)</h3>
+            <p class="price" id="price"></p>
+
+            <fieldset>
+              <legend>Finish</legend>
+              <div class="swatches">
+                <label class="sw"><input class="vh" type="radio" name="finish" value="ms">
+                  <span><span class="row"><i class="dot ms"></i>MS electroplated</span><small class="req" hidden>On request</small></span></label>
+                <label class="sw"><input class="vh" type="radio" name="finish" value="ssb">
+                  <span><span class="row"><i class="dot ssb"></i>SS304 buffed</span><small class="req" hidden>On request</small></span></label>
+                <label class="sw"><input class="vh" type="radio" name="finish" value="ssm">
+                  <span><span class="row"><i class="dot ssm"></i>SS304 mirror polish</span><small class="req" hidden>On request</small></span></label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Width <button type="button" class="info" id="infobtn" aria-expanded="false" aria-controls="widthinfo">What does width measure?</button></legend>
+              <div class="swatches">
+                <label class="sw"><input class="vh" type="radio" name="width" value="350"><span>350 mm</span></label>
+                <label class="sw"><input class="vh" type="radio" name="width" value="600"><span>600 mm</span></label>
+              </div>
+              <p class="infotext" id="widthinfo" hidden>Length L on the dimension drawing. Whether that is pipe length or between-frame width is still open (note A below).</p>
+            </fieldset>
+
+            <fieldset>
+              <legend>Speed</legend>
+              <div class="swatches speed">
+                <label class="sw"><input class="vh" type="radio" name="speed" value="9.8"><span>9.8 m/min<small data-load="9.8">up to 40 kg</small></span></label>
+                <label class="sw"><input class="vh" type="radio" name="speed" value="23.3"><span>23.3 m/min<small data-load="23.3">up to 25 kg</small></span></label>
+                <label class="sw"><input class="vh" type="radio" name="speed" value="33.1"><span>33.1 m/min<small data-load="33.1">up to 20 kg</small></span></label>
+                <label class="sw"><input class="vh" type="radio" name="speed" value="39.3"><span>39.3 m/min<small data-load="39.3">up to 15 kg</small></span></label>
+              </div>
+            </fieldset>
+
+            <dl class="summary">
+              <dt>Selected</dt><dd id="s-sel"></dd>
+              <dt>Payload</dt><dd id="s-load"></dd>
+              <dt>SKU (proposed)</dt><dd id="s-sku"></dd>
+              <dt>Variation</dt><dd id="s-var"></dd>
+            </dl>
+            <p class="spec">48 V DC BLDC motor and gearbox inside the pipe, 60 W. M14 × 1.5 shaft. 1.5 m cable with Hall and phase leads, so it needs an external BLDC driver.</p>
+            <button type="button" class="cart" id="cart">Add to cart</button>
+            <p id="cartmsg" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-why">
+    <h2 id="h-why">Why split it this way</h2>
+    <div class="why">
+      <div>
+        <h3>Drive type sets the product</h3>
+        <p>Plain, V-groove and Poly-V rollers have different drawings, so each keeps its own page, drawing PDF and search listing. Finish doesn't change any dimension, so it becomes a choice on the page.</p>
+      </div>
+      <div>
+        <h3>Every combination loads with the page</h3>
+        <p>WooCommerce preloads variations only when a product has 30 or fewer. At 24, 8 and 24, combinations that don't exist grey out before the buyer clicks, instead of failing at add to cart.</p>
+      </div>
+      <div>
+        <h3>All six options as swatches would mean 144 combinations</h3>
+        <p>That's for 50 mm alone, and 288 once 76 mm arrives. Only 56 of them exist: Poly-V only belongs on a roller conveyor, plain and V-groove only on a belt, and V-groove isn't made in SS304 today.</p>
+      </div>
+      <div>
+        <h3>Use case and diameter stay as categories</h3>
+        <p>The same motor carries 15–40 kg on a belt and 25–60 kg on rollers, through a different drive end, so each use case gets its own sub-category and payload table. A 76 mm roller will have its own speeds and ratings, so it gets its own category too. Both attributes still power the shop filters.</p>
+      </div>
+      <div>
+        <h3>Speed shows the payload</h3>
+        <p>Each speed swatch carries its load rating for that conveyor type, so buyers pick by what they're moving rather than by a number in m/min.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-open">
+    <h2 id="h-open">Still to decide</h2>
+    <ul class="notes">
+      <li><span class="rev" aria-hidden="true">A</span><p><strong>Width.</strong> Pipe length or between-frame? The mock's tooltip says length L on the drawing until this is settled.</p></li>
+      <li><span class="rev" aria-hidden="true">B</span><p><strong>SS304 V-groove.</strong> Add as variations (V-groove goes to 24), or show as On request, as the mock does.</p></li>
+      <li><span class="rev" aria-hidden="true">C</span><p><strong>Prices.</strong> The mock shows today's from-price for each finish. Every variation needs its own price, and the page should say whether prices include GST.</p></li>
+      <li><span class="rev" aria-hidden="true">D</span><p><strong>Shipping.</strong> Set weight and box size per variation. The current pages show 75 × 600 × 75 cm and 6 kg for both lengths.</p></li>
+      <li><span class="rev" aria-hidden="true">E</span><p><strong>SKU format.</strong> The mock uses MDR50-BELT-PL-MS-600-331 and MDR50-ROLL-PV-MS-600-331, extending today's base SKUs. Confirm before creating variations.</p></li>
+    </ul>
+  </section>
+
+  <div class="titleblock">
+    <div class="t"><span>Title</span><b>50mm MDR range: shop structure proposal</b></div>
+    <div><span>Company</span><b>RollnDrive, Pune</b></div>
+    <div><span>Drawn</span><b>Tapan</b></div>
+    <div><span>Date</span><b>04 Dec 2026</b></div>
+    <div><span>Status</span><b>For review</b></div>
+    <div><span>Rev</span><b>B</b></div>
+    <div><span>Sheet</span><b>1 of 1</b></div>
+  </div>
+
+</main>
+
+<script>
+(() => {
+  const USES = {
+    belt:   { code: 'BELT', products: ['plain', 'vgroove'], where: 'on a belt conveyor',
+              loads: { 9.8: 40, 23.3: 25, 33.1: 20, 39.3: 15 } },
+    roller: { code: 'ROLL', products: ['polyv'], where: 'on a roller conveyor',
+              loads: { 9.8: 60, 23.3: 35, 33.1: 30, 39.3: 25 } }
+  };
+  const PRODUCTS = {
+    plain:   { use: 'belt',   name: 'Plain 50mm MDR (Belt)',    code: 'PL', finishes: ['ms', 'ssb', 'ssm'], drive: 'plain',
+               note: 'Plain pipe drives the belt by friction.' },
+    vgroove: { use: 'belt',   name: 'V-Groove 50mm MDR (Belt)', code: 'VG', finishes: ['ms'], drive: 'vgroove',
+               note: 'Groove tracks a belt with a V-guide underneath.' },
+    polyv:   { use: 'roller', name: 'Poly-V 50mm MDR (Roller)', code: 'PV', finishes: ['ms', 'ssb', 'ssm'], drive: 'polyv',
+               note: 'Poly-V grooves at one end drive the neighbouring idler rollers through Poly-V belts.' }
+  };
+  const FINISHES = {
+    ms:  { label: 'MS electroplated',    code: 'MS'  },
+    ssb: { label: 'SS304 buffed',        code: 'SSB' },
+    ssm: { label: 'SS304 mirror polish', code: 'SSM' }
+  };
+  // Current "from" prices on rollndrive.com. Replace with per-variation prices once set.
+  const PRICES = {
+    plain:   { ms: 12350, ssb: 13350, ssm: 13350 },
+    vgroove: { ms: 12650 },
+    polyv:   { ms: 12650, ssb: 13650, ssm: 13650 }
+  };
+  const WIDTHS = [350, 600];
+  const SPEEDS = [9.8, 23.3, 33.1, 39.3];
+
+  const state = { use: 'belt', product: 'plain', finish: 'ms', width: 600, speed: 33.1 };
+
+  const $  = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const inr = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
+
+  // Drawing geometry (SVG units). 0.9 units per mm keeps length and diameter to scale.
+  const CX = 375, CY = 90, SC = 0.9, R = 50 * SC / 2, SH = 34, SR = 14 * SC / 2;
+
+  function rollerSVG(L) {
+    const drive = PRODUCTS[state.product].drive;
+    const half = L * SC / 2, x0 = CX - half, x1 = CX + half, t = CY - R, b = CY + R;
+    let pipe, extra = '', tag = '';
+
+    if (drive === 'vgroove') {
+      const gw = 9, gd = 6;
+      pipe = `M${x0},${t}H${CX - gw}L${CX},${t + gd}L${CX + gw},${t}H${x1}V${b}H${CX + gw}L${CX},${b - gd}L${CX - gw},${b}H${x0}Z`;
+      extra = `<line class="gline" x1="${CX - gw}" y1="${t}" x2="${CX - gw}" y2="${b}"/>
+               <line class="gline" x1="${CX}" y1="${t + gd}" x2="${CX}" y2="${b - gd}"/>
+               <line class="gline" x1="${CX + gw}" y1="${t}" x2="${CX + gw}" y2="${b}"/>`;
+      tag = `<text class="svlabel" x="${CX}" y="${t - 8}" text-anchor="middle">V-groove</text>`;
+    } else if (drive === 'polyv') {
+      const n = 10, pitch = 4, dep = 2.5, ze = x1 - 12, zs = ze - n * pitch;
+      let top = `M${x0},${t}H${zs}`, bot = `H${ze}`;
+      for (let i = 0; i < n; i++) top += `L${zs + i * pitch + pitch / 2},${t + dep}L${zs + (i + 1) * pitch},${t}`;
+      for (let i = n - 1; i >= 0; i--) bot += `L${zs + i * pitch + pitch / 2},${b - dep}L${zs + i * pitch},${b}`;
+      pipe = `${top}H${x1}V${b}${bot}H${x0}Z`;
+      for (let i = 0; i < n; i++) {
+        const x = zs + i * pitch + pitch / 2;
+        extra += `<line class="gline" x1="${x}" y1="${t + dep}" x2="${x}" y2="${b - dep}"/>`;
+      }
+      tag = `<text class="svlabel" x="${(zs + ze) / 2}" y="${t - 8}" text-anchor="middle">Poly-V head</text>`;
+    } else {
+      pipe = `M${x0},${t}H${x1}V${b}H${x0}Z`;
+    }
+
+    let thread = '';
+    for (let x = x0 - SH + 3; x < x0 - 6; x += 4) thread += `<line x1="${x}" y1="${CY + SR}" x2="${x + 3}" y2="${CY - SR}"/>`;
+    for (let x = x1 + 6; x < x1 + SH - 3; x += 4) thread += `<line x1="${x}" y1="${CY + SR}" x2="${x + 3}" y2="${CY - SR}"/>`;
+
+    const brush = state.finish === 'ssb' ? `<path d="${pipe}" fill="url(#brush)"/>` : '';
+    const dy = b + 44, dx = x1 + SH + 30;
+    const cs = x0 - SH + 4, ce = x0 - SH - 62;
+
+    return `
+      <path class="cable" d="M${cs},${CY + 3} C${cs - 30},${CY + 6} ${cs - 34},${CY + 48} ${ce},${CY + 66}"/>
+      <text class="svlabel" x="${ce - 2}" y="${CY + 88}">1.5 m cable</text>
+      <rect class="shaft" x="${x0 - SH}" y="${CY - SR}" width="${SH}" height="${2 * SR}"/>
+      <rect class="shaft" x="${x1}" y="${CY - SR}" width="${SH}" height="${2 * SR}"/>
+      <g class="thread">${thread}</g>
+      <path class="pipe" d="${pipe}" fill="url(#f-${state.finish})"/>
+      ${brush}
+      <rect class="cap" x="${x0}" y="${t}" width="7" height="${2 * R}"/>
+      <rect class="cap" x="${x1 - 7}" y="${t}" width="7" height="${2 * R}"/>
+      ${extra}
+      ${tag}
+      <line class="axis" x1="${x0 - SH - 18}" y1="${CY}" x2="${x1 + SH + 18}" y2="${CY}"/>
+      <line class="ext" x1="${x0}" y1="${b + 6}" x2="${x0}" y2="${dy + 7}"/>
+      <line class="ext" x1="${x1}" y1="${b + 6}" x2="${x1}" y2="${dy + 7}"/>
+      <line class="dim" x1="${x0}" y1="${dy}" x2="${x1}" y2="${dy}" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text class="dimtext" x="${CX}" y="${dy - 7}" text-anchor="middle">L = ${Math.round(L)}</text>
+      <line class="ext" x1="${x1 + 3}" y1="${t}" x2="${dx + 8}" y2="${t}"/>
+      <line class="ext" x1="${x1 + 3}" y1="${b}" x2="${dx + 8}" y2="${b}"/>
+      <line class="dim" x1="${dx}" y1="${t}" x2="${dx}" y2="${b}" marker-start="url(#arr)" marker-end="url(#arr)"/>
+      <text class="dimtext" x="${dx + 9}" y="${CY + 5}">Ø50</text>`;
+  }
+
+  let curL = state.width, raf = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const paint = () => { $('#roller').innerHTML = rollerSVG(curL); };
+
+  function setLength(target) {
+    cancelAnimationFrame(raf);
+    if (reduceMotion.matches || curL === target) { curL = target; paint(); return; }
+    const from = curL, t0 = performance.now(), dur = 420;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      curL = from + (target - from) * e;
+      paint();
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  }
+
+  function render() {
+    const u = USES[state.use];
+    if (!u.products.includes(state.product)) state.product = u.products[0];
+    const p = PRODUCTS[state.product];
+    if (!p.finishes.includes(state.finish)) state.finish = p.finishes[0];
+
+    $$('input[name="usecase"]').forEach(i => { i.checked = i.value === state.use; });
+    $$('.pcard').forEach(c => { c.hidden = c.dataset.use !== state.use; });
+    $$('input[name="product"]').forEach(i => { i.checked = i.value === state.product; });
+    $$('input[name="finish"]').forEach(i => {
+      const ok = p.finishes.includes(i.value);
+      i.disabled = !ok;
+      i.checked = i.value === state.finish;
+      i.closest('.sw').querySelector('.req').hidden = ok;
+    });
+    $$('input[name="width"]').forEach(i => { i.checked = Number(i.value) === state.width; });
+    $$('input[name="speed"]').forEach(i => { i.checked = Number(i.value) === state.speed; });
+    $$('[data-load]').forEach(el => { el.textContent = `up to ${u.loads[el.dataset.load]} kg`; });
+
+    const f = FINISHES[state.finish];
+    const fi = p.finishes.indexOf(state.finish), wi = WIDTHS.indexOf(state.width), si = SPEEDS.indexOf(state.speed);
+    const total = p.finishes.length * WIDTHS.length * SPEEDS.length;
+    const idx = fi * WIDTHS.length * SPEEDS.length + wi * SPEEDS.length + si + 1;
+    const sku = ['MDR50', u.code, p.code, f.code, state.width, String(Math.round(state.speed * 10)).padStart(3, '0')].join('-');
+
+    $('#pname').textContent = p.name;
+    $('#price').innerHTML = `<span>From</span> ${inr(PRICES[state.product][state.finish])}`;
+    $('#s-sel').textContent = `${f.label}, ${state.width} mm, ${state.speed} m/min`;
+    $('#s-load').textContent = `Up to ${u.loads[state.speed]} kg ${u.where}`;
+    $('#s-sku').textContent = sku;
+    $('#s-var').textContent = `${idx} of ${total}`;
+    $('#cap-title').textContent = `${p.name}, ${f.label}, ${state.width} mm`;
+    $('#cap-note').textContent = p.note;
+    $('#cartmsg').textContent = '';
+
+    setLength(state.width);
+  }
+
+  document.addEventListener('change', e => {
+    const t = e.target;
+    if (t.name === 'usecase') state.use = t.value;
+    else if (t.name === 'product') state.product = t.value;
+    else if (t.name === 'finish') state.finish = t.value;
+    else if (t.name === 'width') state.width = Number(t.value);
+    else if (t.name === 'speed') state.speed = Number(t.value);
+    else return;
+    render();
+  });
+
+  $('#infobtn').addEventListener('click', e => {
+    const open = e.currentTarget.getAttribute('aria-expanded') === 'true';
+    e.currentTarget.setAttribute('aria-expanded', String(!open));
+    $('#widthinfo').hidden = open;
+  });
+
+  $('#cart').addEventListener('click', () => {
+    const p = PRODUCTS[state.product], f = FINISHES[state.finish];
+    $('#cartmsg').textContent = `Added to cart (mock): ${p.name}, ${f.label}, ${state.width} mm, ${state.speed} m/min. Nothing is ordered.`;
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
